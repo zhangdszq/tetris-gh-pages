@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>俄罗斯方块</title>
   <style>
     :root {
@@ -14,7 +14,12 @@
       --accent: #22c55e;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
 
     body {
       margin: 0;
@@ -25,53 +30,85 @@
       background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-      padding: 20px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 12px;
     }
 
     .wrap {
+      width: min(100%, 430px);
       display: flex;
-      gap: 24px;
-      align-items: flex-start;
-      background: rgba(17, 24, 39, 0.88);
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 20px;
-      padding: 24px;
+      border-radius: 24px;
+      padding: 14px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(10px);
     }
 
+    .topbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric .title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .metric .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      line-height: 1;
+    }
+
+    .board-shell {
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 18px;
+      padding: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
     canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 2;
       background: #020617;
       border: 2px solid rgba(148, 163, 184, 0.2);
       border-radius: 12px;
       display: block;
+      touch-action: none;
     }
 
-    .side {
-      width: 220px;
+    .panel {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px;
     }
 
     .card {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
 
-    .title {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      letter-spacing: 0.04em;
-    }
-
-    .value {
-      font-size: 28px;
-      font-weight: 700;
-      color: white;
+    .status {
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 22px;
     }
 
     .btns {
@@ -82,76 +119,103 @@
 
     button {
       border: 0;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 12px;
+      padding: 14px 14px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
       color: white;
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
     }
 
     button.secondary {
       background: linear-gradient(135deg, #475569, #334155);
     }
 
+    .mobile-controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-row.primary {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .control-row.secondary {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .control-btn {
+      min-height: 52px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
     .tips {
-      line-height: 1.7;
+      line-height: 1.6;
       color: #cbd5e1;
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .tips kbd {
-      display: inline-block;
-      min-width: 24px;
-      padding: 2px 6px;
-      margin: 0 2px;
-      border-radius: 6px;
-      background: #1e293b;
-      border: 1px solid #334155;
+    .tips strong {
       color: #f8fafc;
-      font-size: 12px;
-      text-align: center;
     }
 
-    .status {
-      color: var(--accent);
-      font-weight: 600;
-      min-height: 22px;
-    }
-
-    @media (max-width: 780px) {
-      .wrap {
-        flex-direction: column;
-        align-items: center;
+    @media (min-width: 768px) {
+      body {
+        padding: 20px;
       }
 
-      .side {
-        width: min(100%, 320px);
+      .wrap {
+        width: min(100%, 860px);
+        grid-template-columns: minmax(320px, 420px) minmax(260px, 1fr);
+        display: grid;
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .topbar {
+        grid-column: 1 / -1;
+      }
+
+      .board-shell {
+        align-self: start;
+      }
+
+      .panel {
+        gap: 14px;
       }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <canvas id="board" width="300" height="600"></canvas>
-
-    <div class="side">
-      <div class="card">
+    <div class="topbar">
+      <div class="metric">
         <div class="title">分数</div>
         <div class="value" id="score">0</div>
       </div>
-
-      <div class="card">
+      <div class="metric">
         <div class="title">等级</div>
         <div class="value" id="level">1</div>
       </div>
-
-      <div class="card">
+      <div class="metric">
         <div class="title">消行</div>
         <div class="value" id="lines">0</div>
       </div>
+    </div>
 
+    <div class="board-shell">
+      <canvas id="board" width="300" height="600"></canvas>
+    </div>
+
+    <div class="panel">
       <div class="card">
         <div class="title">状态</div>
         <div class="status" id="status">点击开始游戏</div>
@@ -162,12 +226,22 @@
         <button id="pauseBtn" class="secondary">暂停</button>
       </div>
 
+      <div class="mobile-controls">
+        <div class="control-row primary">
+          <button class="control-btn secondary" data-action="left">左移</button>
+          <button class="control-btn" data-action="rotate">旋转</button>
+          <button class="control-btn secondary" data-action="right">右移</button>
+        </div>
+        <div class="control-row secondary">
+          <button class="control-btn secondary" data-action="drop">下落</button>
+          <button class="control-btn" data-action="hard-drop">落底</button>
+          <button class="control-btn secondary" data-action="pause-toggle">暂停</button>
+        </div>
+      </div>
+
       <div class="card tips">
-        <div><kbd>←</kbd><kbd>→</kbd> 左右移动</div>
-        <div><kbd>↑</kbd> 旋转</div>
-        <div><kbd>↓</kbd> 加速下落</div>
-        <div><kbd>空格</kbd> 直接落底</div>
-        <div><kbd>P</kbd> 暂停 / 继续</div>
+        <div><strong>手机玩法：</strong>点击下方按钮操作方块。</div>
+        <div><strong>桌面兼容：</strong>键盘方向键、空格、P 仍然可用。</div>
       </div>
     </div>
   </div>
@@ -181,10 +255,11 @@
     const statusEl = document.getElementById('status');
     const startBtn = document.getElementById('startBtn');
     const pauseBtn = document.getElementById('pauseBtn');
+    const controlButtons = document.querySelectorAll('[data-action]');
 
     const COLS = 10;
     const ROWS = 20;
-    const BLOCK = 30;
+    const BASE_BLOCK = 30;
     const EMPTY = 0;
 
     const COLORS = {
@@ -218,6 +293,17 @@
     let gameRunning = false;
     let paused = false;
     let animationId = null;
+    let blockSize = BASE_BLOCK;
+
+    function resizeBoard() {
+      const shell = canvas.parentElement;
+      const shellWidth = shell.clientWidth - 20;
+      const nextBlock = Math.max(18, Math.min(BASE_BLOCK, Math.floor(shellWidth / COLS)));
+      blockSize = nextBlock;
+      canvas.width = COLS * blockSize;
+      canvas.height = ROWS * blockSize;
+      draw();
+    }
 
     function createBoard() {
       return Array.from({ length: ROWS }, () => Array(COLS).fill(EMPTY));
@@ -238,10 +324,10 @@
 
     function drawCell(x, y, value) {
       ctx.fillStyle = COLORS[value];
-      ctx.fillRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+      ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
       ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+      ctx.lineWidth = Math.max(1, blockSize * 0.06);
+      ctx.strokeRect(x * blockSize + 1, y * blockSize + 1, blockSize - 2, blockSize - 2);
     }
 
     function drawBoard() {
@@ -254,7 +340,8 @@
             drawCell(x, y, board[y][x]);
           } else {
             ctx.strokeStyle = 'rgba(148,163,184,0.08)';
-            ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x * blockSize, y * blockSize, blockSize, blockSize);
           }
         }
       }
@@ -321,6 +408,7 @@
           return;
         }
       }
+      draw();
     }
 
     function clearLines() {
@@ -360,6 +448,7 @@
         spawnPiece();
       }
       dropCounter = 0;
+      draw();
     }
 
     function hardDrop() {
@@ -372,6 +461,7 @@
       clearLines();
       spawnPiece();
       dropCounter = 0;
+      draw();
     }
 
     function playerMove(dir) {
@@ -380,6 +470,7 @@
       if (collide(board, player)) {
         player.x -= dir;
       }
+      draw();
     }
 
     function updatePanel() {
@@ -445,14 +536,37 @@
       statusEl.textContent = '游戏结束，点击开始重来';
       draw();
       ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-      ctx.fillRect(0, canvas.height / 2 - 50, canvas.width, 100);
+      ctx.fillRect(0, canvas.height / 2 - blockSize * 1.8, canvas.width, blockSize * 3.6);
       ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 28px sans-serif';
+      ctx.font = `bold ${Math.max(22, blockSize * 0.95)}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - 8);
-      ctx.font = '16px sans-serif';
-      ctx.fillText('点击开始按钮再来一局', canvas.width / 2, canvas.height / 2 + 24);
+      ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - blockSize * 0.2);
+      ctx.font = `${Math.max(13, blockSize * 0.45)}px sans-serif`;
+      ctx.fillText('点击开始按钮再来一局', canvas.width / 2, canvas.height / 2 + blockSize * 0.9);
       if (animationId) cancelAnimationFrame(animationId);
+    }
+
+    function handleControl(action) {
+      switch (action) {
+        case 'left':
+          playerMove(-1);
+          break;
+        case 'right':
+          playerMove(1);
+          break;
+        case 'rotate':
+          playerRotate();
+          break;
+        case 'drop':
+          playerDrop();
+          break;
+        case 'hard-drop':
+          hardDrop();
+          break;
+        case 'pause-toggle':
+          togglePause();
+          break;
+      }
     }
 
     document.addEventListener('keydown', (e) => {
@@ -486,11 +600,21 @@
       }
     });
 
+    controlButtons.forEach((button) => {
+      const trigger = (event) => {
+        event.preventDefault();
+        handleControl(button.dataset.action);
+      };
+      button.addEventListener('click', trigger);
+      button.addEventListener('touchstart', trigger, { passive: false });
+    });
+
     startBtn.addEventListener('click', startGame);
     pauseBtn.addEventListener('click', togglePause);
+    window.addEventListener('resize', resizeBoard);
 
     board = createBoard();
-    draw();
+    resizeBoard();
   </script>
 </body>
 </html>
